@@ -1,5 +1,8 @@
 
-(require "ps" (merge-pathnames "ps" *load-pathname*))
+(eval-when (:compile-toplevel)
+  (load "config"))
+
+(require "ps")
 
 (defparameter *page-width* 612)
 (defparameter *page-height* 792)
@@ -16,17 +19,19 @@
 
 ;; Falls of Richmond
 (defparameter falls-of-richmond
-  '((( ( ( - - ) - - ( 0 - ) ) ( - ( - - ) ( - - - ) ( - - ) ) )
+  '(
+    (( ( ( - - ) - - ( 0 - ) ) ( - ( - - ) ( - - - ) ( - - ) ) )
      ( ( ( - - ) - - ( 0 - ) ) ( - ( - 2 ) ( - - - ) ( - - ) ) )
      ( ( ( - - ) 0 0 ( - - ) ) ( - ( 0 - ) ( 3 2 0 ) ( - - ) ) )
      ( ( ( 0 3 ) - - ( - - ) ) ( 3 ( - - ) ( - - - ) ( 3 0 ) ) )
      ( ( ( - - ) - - ( - 0 ) ) ( - ( - - ) ( - - - ) ( - - ) ) ))
     
-    (( ( ( - - ) - - ( 0 - ) ) ( - ( - - ) ( - - - ) ( - - ) ) )
-     ( ( ( - - ) - - ( 0 - ) ) ( - ( - 2 ) ( - - - ) ( - - ) ) )
-     ( ( ( - - ) 0 0 ( - - ) ) ( - ( 0 - ) ( 3 2 0 ) ( - - ) ) )
-     ( ( ( 0 3 ) - - ( - - ) ) ( 3 ( - - ) ( - - - ) ( 3 0 ) ) )
-     ( ( ( - - ) - - ( - 0 ) ) ( - ( - - ) ( - - - ) ( - - ) ) ))))
+    (( ( ( - - ) ( - - ) - ( - - ) ) ( ( - - - ) ( - - ) - ( - - ) ) )
+     ( ( ( - - ) ( - - ) - ( - - ) ) ( ( - - - ) ( - - ) - ( - - ) ) )
+     ( ( ( - - ) ( 0 2 ) 0 ( 0 2 ) ) ( ( 3 2 0 ) ( - - ) 0 ( 0 - ) ) )
+     ( ( ( 0 3 ) ( - - ) - ( - - ) ) ( ( - - - ) ( 3 0 ) - ( - 3 ) ) )
+     ( ( ( - - ) ( - - ) - ( - - ) ) ( ( - - - ) ( - - ) - ( - - ) ) ))
+    ))
 
 ;; Rendering and layout is much easier if we transpose the matrix
 ;; so each note in a chord are aligned in a list.  Essentially we
@@ -221,7 +226,8 @@
   (let ((right (rect-right r))
 	(top (rect-top r))
 	(bottom (rect-bottom r)))
-    (cons (make-line :y1 top :x1 right :y2 bottom :x2 right)
+    (cons (make-line :y1 top :x1 right
+		     :y2 (- top (* 4 16)) :x2 right)
 	  (render (box-contents box) r))))
 
 (defun render (box r)
@@ -251,7 +257,6 @@
 
 
 (defun render-score ()
-  (render-frontmatter)
   (draw
    (render
     (layout-score
@@ -260,8 +265,11 @@
   (showpage))
 
 (defun main ()
-  (with-ps (render-score)
-    (y-or-n-p))
-  t)
+  (unless *ps-output*
+    (ps-open)
+    (render-frontmatter))
+  (render-score))
 
 ;;
+
+(provide "tab")

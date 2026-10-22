@@ -1,9 +1,12 @@
 
-(require "posix" "/usr/local/lib/lisp/posix")
+(eval-when (:compile-toplevel)
+  (load "config"))
+
+(require "posix"  #.(translate-logical-pathname "config:lib;lisp;posix.fas"))
 
 ;; PS
 
-(defvar *ps-output* t)
+(defvar *ps-output* nil)
 
 (defun ps-open ()
   (setq *ps-output* (popen '("gs") "w")))
@@ -52,3 +55,4 @@
 	  (progn ,@body)
        (grestore))))
 
+(provide "ps")
