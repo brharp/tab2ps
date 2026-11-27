@@ -19,32 +19,43 @@
 
 ;; Falls of Richmond
 (defparameter falls-of-richmond
-  '(
-    (( ( ( - - ) - - ( 0 - ) ) ( - ( - - ) ( - - - ) ( - - ) ) )
-     ( ( ( - - ) - - ( 0 - ) ) ( - ( - 2 ) ( - - - ) ( - - ) ) )
-     ( ( ( - - ) 0 0 ( - - ) ) ( - ( 0 - ) ( 3 2 0 ) ( - - ) ) )
-     ( ( ( 0 3 ) - - ( - - ) ) ( 3 ( - - ) ( - - - ) ( 3 0 ) ) )
-     ( ( ( - - ) - - ( - 0 ) ) ( - ( - - ) ( - - - ) ( - - ) ) ))
-    
-    (( ( ( - - ) ( - - ) - ( - - ) ) ( ( - - - ) ( - - ) - ( - - ) ) )
-     ( ( ( - - ) ( - - ) - ( - - ) ) ( ( - - - ) ( - - ) - ( - - ) ) )
-     ( ( ( - - ) ( 0 2 ) 0 ( 0 2 ) ) ( ( 3 2 0 ) ( - - ) 0 ( 0 - ) ) )
-     ( ( ( 0 3 ) ( - - ) - ( - - ) ) ( ( - - - ) ( 3 0 ) - ( - 3 ) ) )
-     ( ( ( - - ) ( - - ) - ( - - ) ) ( ( - - - ) ( - - ) - ( - - ) ) ))
-    ))
+  '((( ( ( - - ) - - ( 0 - ) ) )
+     ( ( ( - - ) - - ( 0 - ) ) )
+     ( ( ( - - ) 0 0 ( - - ) ) )
+     ( ( ( 0 3 ) - - ( - - ) ) )
+     ( ( ( - - ) - - ( - 0 ) ) ))
 
-;; Rendering and layout is much easier if we transpose the matrix
-;; so each note in a chord are aligned in a list.  Essentially we
-;; want to transform from row order to column order.
+    (( - ( - - ) ( - - - ) ( - - ) )
+     ( - ( - - ) ( - - - ) ( - - ) )
+     ( - ( 0 - ) ( 3 2 0 ) ( - - ) )
+     ( 3 ( - - ) ( - - - ) ( 3 0 ) )
+     ( - ( - - ) ( - - - ) ( - - ) ))
+     
+    (( ( ( - - ) ( - - ) - ( - - ) ) )
+     ( ( ( - - ) ( - - ) - ( - - ) ) )
+     ( ( ( - - ) ( 0 2 ) 0 ( 0 2 ) ) )
+     ( ( ( 0 3 ) ( - - ) - ( - - ) ) )
+     ( ( ( - - ) ( - - ) - ( - - ) ) ))
 
-;; Before transposing a matrix we need a predicate to determine
-;; if an object is a matrix. We define a matrix as a list where
-;; every element is a list. A better version would assert that
-;; each row of the matrix has the same number of columns.
+    (( ( - - - ) ( - - ) - ( - - ) )
+     ( ( - - - ) ( - - ) - ( - - ) )
+     ( ( 3 2 0 ) ( - - ) 0 ( 0 - ) )
+     ( ( - - - ) ( 3 0 ) - ( - 3 ) )
+     ( ( - - - ) ( - - ) - ( - - ) ))
+    )
 
-(defun matrixp (matrix)
-  (and (listp matrix)
-       (every #'listp matrix)))
+  ;; Rendering and layout is much easier if we transpose the matrix
+  ;; so each note in a chord are aligned in a list.  Essentially we
+  ;; want to transform from row order to column order.
+
+  ;; Before transposing a matrix we need a predicate to determine
+  ;; if an object is a matrix. We define a matrix as a list where
+  ;; every element is a list. A better version would assert that
+  ;; each row of the matrix has the same number of columns.
+
+  (defun matrixp (matrix)
+    (and (listp matrix)
+         (every #'listp matrix))))
 
 ;; To transpose a matrix, we add the first element of each
 ;; row to a list, and concatenate this with the transposition
@@ -116,6 +127,16 @@
 	    :width (box-width contents)
 	    :height (box-height contents)
 	    :contents contents))
+
+
+;;; List Building
+
+(defun build-measure-list (measure)
+  (if (matrixp tab)
+      (hbox (mapcar #'layout tab))
+      (vbox (mapcar #'text-box tab))))
+
+
 
 ;; layout - convert a (transposed) tab matrix into boxes
 ;; Recursively convert a matrix into a nested set of
